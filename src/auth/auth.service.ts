@@ -5,7 +5,7 @@ import {
   ForbiddenException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { JwtService, TokenExpiredError, JsonWebTokenError } from '@nestjs/jwt';
+import { JwtService, JwtSignOptions, TokenExpiredError, JsonWebTokenError } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { User, RefreshToken as PrismaRefreshToken } from '@prisma/client'; // Import RefreshToken type from Prisma
 import { PrismaService } from '../prisma/prisma.service'; // Adjust path if needed
@@ -15,6 +15,7 @@ export interface Tokens {
   accessToken: string;
   refreshToken: string;
 }
+type JwtExpiration = Extract<JwtSignOptions['expiresIn'], string>;
 export interface JwtPayload {
   sub: string /* username?: string; // Add if useful */;
 }
@@ -83,11 +84,11 @@ export class AuthService {
   async generateTokens(payload: JwtPayload): Promise<Tokens> {
     const accessSecret = this.configService.get<string>('JWT_SECRET');
     const refreshSecret = this.configService.get<string>('JWT_SECRET'); // Use same for simplicity unless specified otherwise
-    const accessExpiration = this.configService.get<string>(
+    const accessExpiration = this.configService.get<JwtExpiration>(
       'JWT_ACCESS_EXPIRATION',
       '1m',
     );
-    const refreshExpiration = this.configService.get<string>(
+    const refreshExpiration = this.configService.get<JwtExpiration>(
       'JWT_REFRESH_EXPIRATION',
       '7d',
     );
@@ -148,7 +149,7 @@ export class AuthService {
   async refreshTokens(refreshToken: string): Promise<{ accessToken: string }> {
     const refreshSecret = this.configService.get<string>('JWT_SECRET');
     const accessSecret = this.configService.get<string>('JWT_SECRET');
-    const accessExpiration = this.configService.get<string>(
+    const accessExpiration = this.configService.get<JwtExpiration>(
       'JWT_ACCESS_EXPIRATION',
       '1m',
     );

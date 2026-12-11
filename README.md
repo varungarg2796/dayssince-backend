@@ -86,7 +86,7 @@ This is the backend API server for the DaysSince project, built with NestJS, Pos
 1.  Ensure your PostgreSQL database specified in `DATABASE_URL` exists.
 2.  Run Prisma migrations to create the database schema:
     ```bash
-    npx prisma migrate dev --name init # Or use a different name if 'init' exists
+    npx prisma migrate deploy
     ```
     *(Optional)* If you need to seed data (e.g., Tags):
     ```bash
@@ -100,6 +100,12 @@ npm run start:dev
 # or
 yarn start:dev
 ```
+
+### Deploying the API
+
+The Dockerfile builds the API with Node 22 and Prisma. Set `DATABASE_URL` to the pooled connection URL from Neon, and set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `JWT_SECRET` in the host's environment variables. Use the frontend's HTTPS origin for `FRONTEND_BASE_URL` and the API's HTTPS origin plus `/api/auth/google/callback` for `GOOGLE_CALLBACK_URL`. Register that same callback URL in Google Cloud. The API listens on the host's `PORT` and serves `/api/health`.
+
+Run migration commands with a direct database URL. For an existing database without Prisma migration history, first compare the live schema with `prisma/schema.prisma`. After confirming they match on a rehearsal database, record the already-applied migrations with `prisma migrate resolve --applied <migration-directory>` in chronological order. The build and startup commands do not run migrations.
 
 ### Project Structure
 

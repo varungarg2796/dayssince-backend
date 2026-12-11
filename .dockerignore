@@ -2,8 +2,9 @@
 .gitignore
 node_modules
 dist
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 # Any local .env files, you'll pass them via --env-file
-.env* 
+.env*
