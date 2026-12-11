@@ -10,6 +10,7 @@ import { UsersModule } from './users/users.module';
 import { CountersModule } from './counters/counters.module';
 import { TagsModule } from './tags/tags.module';
 import { HealthModule } from './health/health.module';
+import { InteractionsController } from './interactions/interactions.controller';
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { HealthModule } from './health/health.module';
     TagsModule,
     HealthModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, InteractionsController],
   providers: [AppService],
 })
 export class AppModule {}
